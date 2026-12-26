@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Package, MapPin, Clock, CheckCircle2, XCircle, Phone, ShoppingBag, Store } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import BottomNav from "@/components/BottomNav";
@@ -89,7 +89,7 @@ const MyOrdersPage = () => {
     if (!session?.user) return;
     (async () => {
       // Fetch orders where user is buyer
-      const { data: buyerOrders } = await supabase
+      const { data: buyerOrders } = await demo
         .from("orders")
         .select("id, quantity, total_price, weight_kg, status, created_at, listing_id, vendor_id, buyer_id")
         .eq("buyer_id", session.user.id)
@@ -97,7 +97,7 @@ const MyOrdersPage = () => {
 
       // Fetch orders where user is vendor
       const { data: vendorOrders } = isVendor
-        ? await supabase
+        ? await demo
             .from("orders")
             .select("id, quantity, total_price, weight_kg, status, created_at, listing_id, vendor_id, buyer_id")
             .eq("vendor_id", session.user.id)
@@ -115,9 +115,9 @@ const MyOrdersPage = () => {
       const vendorIds = [...new Set((buyerOrders || []).map((o) => o.vendor_id))];
 
       const [{ data: listings }, { data: vendors }] = await Promise.all([
-        supabase.from("listings").select("id, title, pickup_address, pickup_lat, pickup_lng").in("id", listingIds),
+        demo.from("listings").select("id, title, pickup_address, pickup_lat, pickup_lng").in("id", listingIds),
         vendorIds.length > 0
-          ? supabase.from("vendor_public_info").select("id, business_name, full_name").in("id", vendorIds)
+          ? demo.from("vendor_public_info").select("id, business_name, full_name").in("id", vendorIds)
           : Promise.resolve({ data: [] as any[] }),
       ]);
 
@@ -287,7 +287,7 @@ const MyOrdersPage = () => {
               onClick={async () => {
                 if (!confirmOrderId) return;
                 setConfirming(true);
-                await supabase
+                await demo
                   .from("orders")
                   .update({ status: "completed" })
                   .eq("id", confirmOrderId);

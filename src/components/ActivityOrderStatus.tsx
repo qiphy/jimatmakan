@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Package, Clock, CheckCircle2, XCircle, ChevronRight } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -32,7 +32,7 @@ const ActivityOrderStatus = () => {
   useEffect(() => {
     if (!session?.user) return;
     (async () => {
-      const { data: rawOrders } = await supabase
+      const { data: rawOrders } = await demo
         .from("orders")
         .select("id, quantity, total_price, weight_kg, status, created_at, listing_id, vendor_id")
         .eq("buyer_id", session.user.id)
@@ -48,8 +48,8 @@ const ActivityOrderStatus = () => {
       const vendorIds = [...new Set(rawOrders.map((o) => o.vendor_id))];
 
       const [{ data: listings }, { data: vendors }] = await Promise.all([
-        supabase.from("listings").select("id, title").in("id", listingIds),
-        supabase.from("vendor_public_info").select("id, business_name, full_name").in("id", vendorIds),
+        demo.from("listings").select("id, title").in("id", listingIds),
+        demo.from("vendor_public_info").select("id, business_name, full_name").in("id", vendorIds),
       ]);
 
       const listingMap = Object.fromEntries((listings || []).map((l) => [l.id, l.title]));

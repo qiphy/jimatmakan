@@ -6,7 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUserLocation } from "@/contexts/UserLocationContext";
 import { haversineDistance, formatDistance } from "@/utils/haversine";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useToast } from "@/hooks/use-toast";
 import type { SupabaseListing } from "@/hooks/useListings";
 
@@ -48,7 +48,7 @@ const FoodListingCard = ({ listing }: { listing: SupabaseListing }) => {
       return;
     }
     setClaiming(true);
-    const { error } = await supabase.from("orders").insert({
+    const { error } = await demo.from("orders").insert({
       buyer_id: session.user.id,
       vendor_id: listing.vendor_id,
       listing_id: listing.id,
@@ -62,6 +62,7 @@ const FoodListingCard = ({ listing }: { listing: SupabaseListing }) => {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
       toast({ title: t("compostClaimSuccess"), description: t("compostClaimSuccessDesc") });
+      navigate("/orders");
     }
   };
 

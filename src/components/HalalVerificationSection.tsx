@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { useAuth, HalalStatus } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { BadgeCheck, Upload, Image, Trash2, Loader2, CheckCircle2, Clock, XCircle } from "lucide-react";
@@ -44,12 +44,12 @@ const HalalVerificationSection = () => {
       const ext = file.name.split(".").pop();
       const filePath = `${session.user.id}/halal-cert-${Date.now()}.${ext}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await demo.storage
         .from("halal-certificates")
         .upload(filePath, file, { upsert: true });
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
+      const { data: { publicUrl } } = demo.storage
         .from("halal-certificates")
         .getPublicUrl(filePath);
 
@@ -70,7 +70,7 @@ const HalalVerificationSection = () => {
       if (certUrl) {
         const parts = certUrl.split("/halal-certificates/");
         if (parts[1]) {
-          await supabase.storage.from("halal-certificates").remove([decodeURIComponent(parts[1])]);
+          await demo.storage.from("halal-certificates").remove([decodeURIComponent(parts[1])]);
         }
       }
       await updateProfile({ halalCertUrl: undefined });

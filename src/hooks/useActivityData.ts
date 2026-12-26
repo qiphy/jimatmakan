@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 
 interface MonthlyData {
@@ -63,14 +63,14 @@ export const useActivityData = () => {
 
     const fetchData = async () => {
       // Fetch impact metrics
-      const { data: impact } = await supabase
+      const { data: impact } = await demo
         .from("impact_metrics")
         .select("food_saved_kg, co2_reduced_kg")
         .eq("user_id", userId)
         .single();
 
       // Fetch orders for this user (as buyer or vendor)
-      const { data: orders } = await supabase
+      const { data: orders } = await demo
         .from("orders")
         .select("id, total_price, weight_kg, quantity, status, created_at, listing_id, buyer_id, vendor_id")
         .or(isVendor ? `vendor_id.eq.${userId}` : `buyer_id.eq.${userId}`)
@@ -102,14 +102,14 @@ export const useActivityData = () => {
         // Fetch listing titles for these orders
         const listingIds = [...new Set(recentOrders.map((o) => o.listing_id))];
         const { data: listings } = listingIds.length
-          ? await supabase.from("listings").select("id, title").in("id", listingIds)
+          ? await demo.from("listings").select("id, title").in("id", listingIds)
           : { data: [] };
         const listingMap = new Map((listings || []).map((l) => [l.id, l.title]));
 
         // Fetch buyer names
         const buyerIds = [...new Set(recentOrders.map((o) => o.buyer_id))];
         const { data: profiles } = buyerIds.length
-          ? await supabase.from("profiles").select("id, full_name").in("id", buyerIds)
+          ? await demo.from("profiles").select("id, full_name").in("id", buyerIds)
           : { data: [] };
         const profileMap = new Map((profiles || []).map((p) => [p.id, p.full_name]));
 

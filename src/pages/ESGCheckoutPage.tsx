@@ -80,6 +80,7 @@ const ESGCheckoutPage = () => {
       </div>
 
       <div className="p-4 space-y-4 max-w-lg mx-auto">
+        <p className="rounded-xl bg-primary/5 p-3 text-xs text-muted-foreground">Demo checkout — no real payment will be taken. Sample data resets on refresh.</p>
         {/* Product card */}
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex gap-3">

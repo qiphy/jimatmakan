@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 
 export type PaymentMethodType = "tng" | "card" | "fpx";
@@ -19,8 +19,8 @@ export function usePaymentMethods() {
 
   const fetch = useCallback(async () => {
     if (!session?.user) { setMethods([]); setLoading(false); return; }
-    const { data } = await supabase
-      .from("payment_methods" as any)
+    const { data } = await demo
+      .from("payment_methods")
       .select("*")
       .eq("user_id", session.user.id)
       .order("created_at", { ascending: true });
@@ -32,7 +32,7 @@ export function usePaymentMethods() {
 
   const add = useCallback(async (type: PaymentMethodType, nickname: string, detail: string) => {
     if (!session?.user) return;
-    const { error } = await supabase.from("payment_methods" as any).insert({
+    const { error } = await demo.from("payment_methods").insert({
       user_id: session.user.id,
       type,
       nickname,
@@ -44,7 +44,7 @@ export function usePaymentMethods() {
 
   const remove = useCallback(async (id: string) => {
     if (!session?.user) return;
-    await supabase.from("payment_methods" as any).delete().eq("id", id);
+    await demo.from("payment_methods").delete().eq("id", id);
     await fetch();
   }, [session?.user?.id, fetch]);
 

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { demo } from "@/lib/demo";
+import type { DemoSession as Session } from "@/lib/demo";
 
 export type UserRole = "vendor" | "user" | "composter" | "admin";
 
@@ -37,7 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
+    const { data, error } = await demo
       .from("profiles")
       .select("*")
       .eq("id", userId)
@@ -60,7 +60,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+    const { data: { subscription } } = demo.auth.onAuthStateChange(
       async (event, newSession) => {
         setSession(newSession);
         if (newSession?.user) {
@@ -74,7 +74,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session: existingSession } }) => {
+    demo.auth.getSession().then(({ data: { session: existingSession } }) => {
       setSession(existingSession);
       if (existingSession?.user) {
         fetchProfile(existingSession.user.id);
@@ -86,12 +86,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [fetchProfile]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await demo.auth.signInWithPassword({ email, password });
     return { error: error?.message ?? null };
   }, []);
 
   const signup = useCallback(async (email: string, password: string, profile: Omit<UserProfile, "email">) => {
-    const { error } = await supabase.auth.signUp({
+    const { error } = await demo.auth.signUp({
       email,
       password,
       options: {
@@ -116,16 +116,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (updates.businessName !== undefined) dbUpdates.business_name = updates.businessName;
     if (updates.location !== undefined) dbUpdates.location = updates.location;
     if (updates.email !== undefined) dbUpdates.email = updates.email;
-    if (updates.halalCertUrl !== undefined) dbUpdates.halal_cert_url = updates.halalCertUrl;
+    if ("halalCertUrl" in updates) dbUpdates.halal_cert_url = updates.halalCertUrl ?? null;
     // halal_status and halal_verified are managed server-side via trigger/admin only
     dbUpdates.updated_at = new Date().toISOString();
 
-    await supabase.from("profiles").update(dbUpdates).eq("id", session.user.id);
-    setUser((prev) => prev ? { ...prev, ...updates } : prev);
-  }, [session]);
+    const { error } = await demo.from("profiles").update(dbUpdates).eq("id", session.user.id);
+    if (error) throw new Error(error.message);
+    await fetchProfile(session.user.id);
+  }, [session, fetchProfile]);
 
   const logout = useCallback(async () => {
-    await supabase.auth.signOut();
+    await demo.auth.signOut();
     setUser(null);
     setSession(null);
   }, []);

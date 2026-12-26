@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type SupabaseListing = Tables<"listings"> & {
@@ -14,12 +14,12 @@ export const useListings = (vendorOnly = false) => {
 
   const fetchListings = useCallback(async () => {
     setLoading(true);
-    let query = supabase
+    let query = demo
       .from("listings")
       .select("*")
       .order("created_at", { ascending: false });
 
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await demo.auth.getSession();
 
     if (vendorOnly) {
       if (session?.user) {
@@ -35,7 +35,7 @@ export const useListings = (vendorOnly = false) => {
       // Fetch user's ordered listing IDs to exclude them
       let orderedListingIds = new Set<string>();
       if (session?.user) {
-        const { data: orders } = await supabase
+        const { data: orders } = await demo
           .from("orders")
           .select("listing_id")
           .eq("buyer_id", session.user.id);
@@ -46,7 +46,7 @@ export const useListings = (vendorOnly = false) => {
       const vendorIds = [...new Set((data || []).map((l) => l.vendor_id))];
       let vendorMap = new Map<string, string>();
       if (vendorIds.length > 0) {
-        const { data: profiles } = await supabase
+        const { data: profiles } = await demo
           .from("profiles")
           .select("id, business_name, full_name")
           .in("id", vendorIds);

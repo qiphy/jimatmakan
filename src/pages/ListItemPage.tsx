@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Plus, Clock, Trash2, Camera, Sparkles, Loader2, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useListings } from "@/hooks/useListings";
 import BottomNav from "@/components/BottomNav";
 import LocationPicker, { DEFAULT_CENTER } from "@/components/LocationPicker";
@@ -49,10 +49,10 @@ const ListItemPage = () => {
     reader.onload = async () => {
       const base64 = reader.result as string;
       setAnalyzing(true);
-      toast.info(t("aiAnalyzing"));
+      toast.info("Demo mode: photo analysis is paused.");
 
       try {
-        const { data, error } = await supabase.functions.invoke("analyze-food", {
+        const { data, error } = await demo.functions.invoke("analyze-food", {
           body: { imageBase64: base64 },
         });
 
@@ -93,7 +93,7 @@ const ListItemPage = () => {
     const qty = parseInt(quantity);
     const unitWt = parseFloat(unitWeightKg);
 
-    const { error } = await supabase.from("listings").insert({
+    const { error } = await demo.from("listings").insert({
       title: name,
       category,
       original_price: parseFloat(originalPrice),
@@ -129,7 +129,7 @@ const ListItemPage = () => {
   };
 
   const handleDelete = async (id: string) => {
-    const { error } = await supabase.from("listings").delete().eq("id", id);
+    const { error } = await demo.from("listings").delete().eq("id", id);
     if (error) {
       toast.error("Failed to delete listing.");
     } else {

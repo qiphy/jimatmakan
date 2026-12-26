@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 const roleConfig = {
+  admin: { icon: Shield, color: "bg-primary" },
   vendor: { icon: Store, color: "bg-primary" },
   user: { icon: User, color: "bg-accent" },
   composter: { icon: Recycle, color: "bg-muted-foreground" },

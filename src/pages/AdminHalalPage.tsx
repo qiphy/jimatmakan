@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -32,7 +32,7 @@ const AdminHalalPage = () => {
 
   const fetchVendors = async () => {
     setLoading(true);
-    const { data, error } = await supabase
+    const { data, error } = await demo
       .from("profiles")
       .select("id, full_name, business_name, email, halal_cert_url, halal_status")
       .eq("role", "vendor")
@@ -52,7 +52,7 @@ const AdminHalalPage = () => {
       updated_at: new Date().toISOString(),
     };
 
-    const { error } = await supabase
+    const { error } = await demo
       .from("profiles")
       .update(updates)
       .eq("id", vendorId);

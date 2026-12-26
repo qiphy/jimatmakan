@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 
 export interface ImpactMetrics {
@@ -30,7 +30,7 @@ export const useImpactMetrics = () => {
 
     const fetch = async () => {
       setLoading(true);
-      const { data, error } = await supabase
+      const { data, error } = await demo
         .from("impact_metrics")
         .select("food_saved_kg, co2_reduced_kg, meals_rescued, money_saved")
         .eq("user_id", session.user.id)

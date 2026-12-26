@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, Minus, Plus, CheckCircle2, Wallet, CreditCard, Building2 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { usePaymentMethods } from "@/hooks/usePaymentMethods";
@@ -39,14 +39,14 @@ const CheckoutPage = () => {
   useEffect(() => {
     if (!listingId) return;
     (async () => {
-      const { data } = await supabase
+      const { data } = await demo
         .from("listings")
         .select("*")
         .eq("id", listingId)
         .single();
       if (data) {
         setListing(data);
-        const { data: profile } = await supabase
+        const { data: profile } = await demo
           .from("profiles")
           .select("business_name, full_name")
           .eq("id", data.vendor_id)
@@ -66,7 +66,7 @@ const CheckoutPage = () => {
   const placeOrder = async () => {
     if (!session?.user || !listing) return;
     setPlacing(true);
-    const { error } = await supabase.from("orders").insert({
+    const { error } = await demo.from("orders").insert({
       buyer_id: session.user.id,
       vendor_id: listing.vendor_id,
       listing_id: listing.id,
@@ -130,6 +130,7 @@ const CheckoutPage = () => {
       </div>
 
       <div className="p-4 space-y-4 max-w-lg mx-auto">
+        <p className="rounded-xl bg-primary/5 p-3 text-xs text-muted-foreground">Demo checkout — no real payment will be taken. Sample data resets on refresh.</p>
         {/* Item card */}
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex gap-3">

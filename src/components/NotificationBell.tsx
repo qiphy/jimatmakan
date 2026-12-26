@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import { demo } from "@/lib/demo";
 
 interface Notification {
   id: string;
@@ -33,11 +33,11 @@ const NotificationBell = () => {
       if (isVendor) {
         // Vendor: total earnings & pending orders
         const [{ data: orders }, { data: impact }] = await Promise.all([
-          supabase
+          demo
             .from("orders")
             .select("id, total_price, status")
             .eq("vendor_id", userId),
-          supabase
+          demo
             .from("impact_metrics")
             .select("food_saved_kg, co2_reduced_kg")
             .eq("user_id", userId)
@@ -79,7 +79,7 @@ const NotificationBell = () => {
         }
       } else if (isComposter) {
         // Composter: impact metrics
-        const { data: impact } = await supabase
+        const { data: impact } = await demo
           .from("impact_metrics")
           .select("food_saved_kg, co2_reduced_kg")
           .eq("user_id", userId)
@@ -104,11 +104,11 @@ const NotificationBell = () => {
       } else {
         // Regular user (student): orders & savings
         const [{ data: orders }, { data: impact }] = await Promise.all([
-          supabase
+          demo
             .from("orders")
             .select("id, status")
             .eq("buyer_id", userId),
-          supabase
+          demo
             .from("impact_metrics")
             .select("money_saved, meals_rescued")
             .eq("user_id", userId)
@@ -124,7 +124,7 @@ const NotificationBell = () => {
             icon: <ShoppingBag className="h-4 w-4 text-primary" />,
             title: `${pendingOrders} ${t("notifPendingPickup")}`,
             description: t("notifGoToOrders"),
-            path: "/my-orders",
+            path: "/orders",
           });
         }
 
